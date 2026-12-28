@@ -3,7 +3,14 @@ import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import {getFirestore,collection,doc,setDoc,onSnapshot} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 // Estos datos son públicos por diseño: lo que protege el progreso son las reglas de firestore.rules
-const app=initializeApp({/* PENDIENTE: pegar aquí el firebaseConfig del proyecto propio */});
+const app=initializeApp({
+  apiKey:'AIzaSyC3BYWFhEjgvTRWVp2k4cTOVhQ1HNzBTWU',
+  authDomain:'vuelta-al-mundo-4736c.firebaseapp.com',
+  projectId:'vuelta-al-mundo-4736c',
+  storageBucket:'vuelta-al-mundo-4736c.firebasestorage.app',
+  messagingSenderId:'110941035065',
+  appId:'1:110941035065:web:166c43f587ebdf73348be8'
+});
 const auth=getAuth(app),db=getFirestore(app),b=document.getElementById('cuenta'),sync=document.getElementById('sync');
 auth.languageCode='es';
 let cortar=null,sure=0;
