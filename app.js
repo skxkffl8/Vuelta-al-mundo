@@ -10,7 +10,7 @@ const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
    Libro: ti título, au autor, pg páginas, ge género, st estado (tbr|now|read|dnf), cur página actual, ra nota 0-5, rv reseña, ct citas (una por línea),
    mo ambientes, pa país, ex extensión c|m|l, de argumento, fav, soon, d0 inicio, d1 fin, co color, cov portada, ad añadido */
 const KEY='mi-estanteria-datos';
-let R=load(KEY,{}), DEMO=null, V={v:'casa',f:'all',g:'',o:'new',q:''}, sinc=null;
+let R=load(KEY,{}), DEMO=null, V={v:'hoy',f:'all',g:'',o:'new',q:''}, sinc=null;
 Object.assign(V,load('mi-estanteria-vista',{}),{q:''});
 const H=location.hash.slice(1);
 const DB=()=>DEMO||R, items=k=>Object.entries(DB()).filter(([,x])=>x.k===k&&!x.del).map(([id,x])=>({id,...x}));
@@ -30,7 +30,7 @@ function link(n){nube=n;listo=false;RT={};const cut=n.watch((docs,cache)=>{if(n!
     for(const [id,x] of docs){if(!x||typeof x.t!=='number')continue;if(!cache)RT[id]=x.t;if(!R[id]||x.t>R[id].t){R[id]=x;ch=true}}
     if(!cache)listo=true;if(ch){keep(KEY,R);if(!DEMO)render(true)}pump()},()=>{if(n===nube)estado('Guardado en este dispositivo')});
   return()=>{if(n===nube)nube=null;listo=false;cut?.()}}
-if(WEB)self.lectura={entrar(u,n){const o=load('mi-estanteria-uid',null);if(o&&o!==u){R={};keep(KEY,R);render()}keep('mi-estanteria-uid',u);return link(n)},pendiente:()=>!!nube&&(!listo||pend().length>0)};
+if(WEB)self.lectura={entrar(u,n){const o=load('mi-estanteria-cuenta',null);if(o&&o!==u){R={};keep(KEY,R);render()}keep('mi-estanteria-cuenta',u);return link(n)},pendiente:()=>!!nube&&(!listo||pend().length>0)};
 else (async()=>{try{const [db,us]=await Promise.all([window.claude?.use('db'),window.claude?.use('user')]);const id=db&&us&&await us.id();if(!id)return;
   const c=db.collection('data/users/'+id);link({put:(i,x)=>c.doc(i).set(x),watch:(ok,no)=>c.onSnapshot(s=>ok(s.docs.map(d=>[d.id,d.data()]),!!s.metadata?.fromCache),no)})}catch{}})();
 
@@ -47,13 +47,13 @@ const ST={tbr:'Pendiente',now:'Leyendo',read:'Leído',dnf:'Abandonado'}, MO=['Li
 const EX={c:'Corto',m:'Medio',l:'Largo'}, pgs=b=>b.pg||{c:150,m:300,l:600}[b.ex]||0;
 const pct=b=>b.pg?Math.min(100,Math.round((b.cur||0)/b.pg*100)):0;
 
-const TAB={casa:'Estantería',todos:'Biblioteca',mundo:'Vuelta al mundo',calma:'Qué leo hoy',notas:'Reseñas y citas',ano:'Mi año'};
+const TAB={hoy:'Hoy',casa:'Estantería',todos:'Biblioteca',mundo:'Vuelta al mundo',calma:'Elegir',notas:'Reseñas y citas',ano:'Mi año'};
 if(TAB[H])V.v=H;
 function render(soft){
   const c=cfg();document.documentElement.dataset.p=c.p||'';const nm=c.n||'';$('ttl').textContent=nm?'La estantería de '+nm:'Mi estantería';$('demo').hidden=!DEMO;
   $('nav').innerHTML=Object.keys(TAB).map(k=>`<button data-v="${k}" aria-pressed="${k===V.v}">${TAB[k]}</button>`).join('');
   if(soft&&M.contains(document.activeElement)&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
-  ({casa,todos,mundo,calma,notas,ano})[V.v]()}
+  ({hoy,casa,todos,mundo,calma,notas,ano})[V.v]()}
 function go(v){V.v=v;keep('mi-estanteria-vista',{...V,q:''});try{history.replaceState(null,'','#'+v)}catch{}render();const n=$('nav'),b=n.querySelector('[aria-pressed=true]');n.scrollLeft=b.offsetLeft-n.offsetLeft-20}
 let mt=0;const say=t=>{$('msg').textContent=t;clearTimeout(mt);mt=setTimeout(()=>$('msg').textContent='',5000)};
 
@@ -62,7 +62,7 @@ function casa(){
   const B=books(),now=B.filter(b=>b.st==='now').sort((a,b)=>b.t-a.t),tbr=B.filter(b=>b.st==='tbr').sort((a,b)=>!!b.soon-!!a.soon||nuevo(a,b)),read=B.filter(b=>b.st==='read').sort(fin);
   const sh=(t,a,f,v)=>`<h3><span>${t}</span>${a.length?`<button data-shelf="${f}">Ver los ${a.length}</button>`:''}</h3><div class="shelf">${a.slice(0,60).map(spine).join('')||`<p class="void">${v}</p>`}</div>`;
   M.innerHTML=(!B.length?`<div class="top"><div><h2>Una estantería por estrenar</h2><p style="margin-top:8px;max-width:60ch">Añade el libro que tienes entre manos o empieza por tus tres listas, que ya están dentro.</p></div><div class="row"><button class="go" data-a="add">Añadir libro</button><button class="ln" data-v="mundo">Ver mis listas</button><button class="ln" data-a="imp">Traer mis libros</button><button class="ln" data-a="demoOn">Ver con ejemplos</button></div></div>`
-    :now.length?`<h2>Leyendo ahora</h2><div class="now">${now.map(b=>`<article class="card rd"><button class="bk" data-b="${b.id}" aria-label="Abrir ${esc(b.ti)}">${cover(b)}</button><div><h3>${esc(b.ti)}</h3><p class="mu">${esc(b.au)}</p>${b.pg?`<div class="bar"><i style="--p:${pct(b)}%"></i></div><p class="mu">Página ${b.cur||0} de ${b.pg}</p>`:`<p class="mu" style="margin-top:8px">${b.cur?'Página '+b.cur:'Sin prisa'}</p>`}<form class="row" data-pg="${b.id}" style="margin-top:10px"><input id="pg-${b.id}" type="number" min="0" max="${b.pg||99999}" inputmode="numeric" placeholder="Voy por…" aria-label="Página actual de ${esc(b.ti)}" style="width:112px"><button class="ln">Anotar</button><button type="button" class="go" data-end="${b.id}">Terminado</button></form></div></article>`).join('')}</div>`:'')
+    :now.length?`<h2>Leyendo ahora</h2><div class="now">${now.map(b=>`<article class="card rd"><button class="bk" data-b="${b.id}" aria-label="Abrir ${esc(b.ti)}">${cover(b)}</button><div><h3>${esc(b.ti)}</h3><p class="mu">${esc(b.au)}</p>${b.pg?`<div class="bar"><i style="--p:${pct(b)}%"></i></div><p class="mu">Página ${b.cur||0} de ${b.pg}. ${ritmo(b)}</p>`:`<p class="mu" style="margin-top:8px">${b.cur?'Página '+b.cur:'Sin prisa'}</p>`}<form class="row" data-pg="${b.id}" style="margin-top:10px"><input id="pg-${b.id}" type="number" min="0" max="${b.pg||99999}" inputmode="numeric" placeholder="Voy por…" aria-label="Página actual de ${esc(b.ti)}" style="width:112px"><button class="ln">Anotar</button><button type="button" class="go" data-end="${b.id}">Terminado</button></form></div></article>`).join('')}</div>`:'')
   +(B.length?`<div class="push"><div><h3 style="font-size:23px">¿Cuál va ahora?</h3><p style="margin-top:6px">Di cuánta energía tienes y qué te apetece, y la estantería elige entre tus pendientes.</p></div><button data-v="calma">Elegir libro</button></div>`:'')
   +`<div class="case">${sh('Por leer',tbr,'tbr','Aquí irán los libros que quieres leer.')}${sh('Leídos',read,'read','Aquí se quedarán los que vayas terminando.')}</div>`}
 
@@ -76,7 +76,8 @@ function todos(){const B=books(),n=f=>B.filter(b=>f==='all'||(f==='fav'?b.fav:b.
 // Vuelta al mundo: listas de partida y países leídos
 const PAI=()=>[...new Set([...Object.values(MAPA).flat(),...books().map(b=>b.pa).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,'es'));
 const sellos=()=>new Set(books().filter(b=>b.st==='read'&&b.pa).map(b=>plain(b.pa)));
-const visto=()=>LISTAS[V.l][2].filter(b=>V.l==='ligera'||MAPA[V.lc].includes(b.pa));
+const SUELTAS=new Set(['ligera','engancha']);
+const visto=()=>LISTAS[V.l][2].filter(b=>SUELTAS.has(V.l)||MAPA[V.lc].includes(b.pa));
 function mundo(){if(!LISTAS[V.l])V.l='paises';if(!MAPA[V.c])V.c='Europa';if(!MAPA[V.lc])V.lc=V.c;const B=books(),S=sellos(),P=PAI(),d=LISTAS[V.l][1],L=visto(),X=L.map(b=>[b,B.find(y=>same(b,y))]),hay=X.filter(x=>x[1]).length,le=X.filter(x=>x[1]?.st==='read').length;
   M.innerHTML=`<div class="top"><div><h2>${S.size?`${S.size} ${S.size===1?'país leído':'países leídos'} de ${Object.values(MAPA).flat().length}`:'Tu pasaporte está en blanco'}</h2><p style="margin-top:8px;max-width:62ch">Cada libro que termines sella su país. Sirve cualquiera: pon el país en su ficha.</p></div></div>
   ${S.size?`<div class="pas" style="margin-bottom:22px">${P.filter(p=>S.has(plain(p))).filter((p,i,l)=>l.findIndex(q=>plain(q)===plain(p))===i).map(p=>`<button class="ok" data-pa="${esc(p)}" style="--g:${hash(p)%9-4}deg">${esc(p)}</button>`).join('')}</div>`:''}
@@ -84,23 +85,19 @@ function mundo(){if(!LISTAS[V.l])V.l='paises';if(!MAPA[V.c])V.c='Europa';if(!MAP
   <p class="mu" style="margin-bottom:12px">Toca un país para ver qué leer de allí.</p><div class="pas">${MAPA[V.c].filter(p=>!S.has(plain(p))).map(p=>`<button data-pa="${p}">${p}</button>`).join('')||'<p>Has leído todos los países de este continente.</p>'}</div>
   <h3 style="margin-top:34px">Ideas de tus listas</h3>
   <div class="chips" style="margin:12px 0 18px">${Object.keys(LISTAS).map(k=>`<button data-l="${k}" aria-pressed="${k===V.l}">${LISTAS[k][0]}</button>`).join('')}</div>
-  ${V.l==='ligera'?'':`<div class="chips" style="margin-bottom:18px" role="group" aria-label="Continente de las ideas">${Object.keys(MAPA).map(k=>`<button data-lc="${k}" aria-pressed="${k===V.lc}">${k}</button>`).join('')}</div>`}
-  <div class="top"><p style="max-width:52ch">${d} ${V.l==='ligera'?'':`${V.lc}: ${L.length} ${L.length===1?'país':'países'}.`} ${le?`Llevas ${le} de ${L.length}.`:''}</p>${hay<L.length?`<button class="ln" data-a="toda">${hay?`Guardar los ${L.length-hay} que faltan`:V.l==='ligera'?'Guardar toda la lista':`Guardar los ${L.length} de ${V.lc}`}</button>`:''}</div>
-  <div class="li">${X.map(([b,y],i)=>`<article class="card" tabindex="-1" data-de="${esc(b.pa)}"><div class="cov" style="${sty(y||b)}"><span>${esc(b.ti)}</span></div><div><p class="mu">${esc(b.pa)}, ${EX[b.ex].toLowerCase()}</p><h3>${esc(b.ti)}</h3><p class="mu">${esc(b.au)}</p><p style="margin:6px 0 10px">${esc(b.de)}</p>${y?`<button class="ln" data-b="${y.id}">${ST[y.st]}</button>`:`<div class="row"><button class="go" data-gu="${i}">Guardar</button><button class="ln" data-ya="${i}">Ya lo leí</button></div>`}${V.l==='ligera'?'':`<button class="otro" data-otro="${esc(b.pa)}">Añadir otro libro de este país</button>`}</div></article>`).join('')}</div>`}
+  ${SUELTAS.has(V.l)?'':`<div class="chips" style="margin-bottom:18px" role="group" aria-label="Continente de las ideas">${Object.keys(MAPA).map(k=>`<button data-lc="${k}" aria-pressed="${k===V.lc}">${k}</button>`).join('')}</div>`}
+  <div class="top"><p style="max-width:52ch">${d} ${SUELTAS.has(V.l)?'':`${V.lc}: ${L.length} ${L.length===1?'país':'países'}.`} ${le?`Llevas ${le} de ${L.length}.`:''}</p>${hay<L.length?`<button class="ln" data-a="toda">${hay?`Guardar los ${L.length-hay} que faltan`:SUELTAS.has(V.l)?'Guardar toda la lista':`Guardar los ${L.length} de ${V.lc}`}</button>`:''}</div>
+  <div class="li">${X.map(([b,y],i)=>`<article class="card" tabindex="-1" data-de="${esc(b.pa)}"><div class="cov" style="${sty(y||b)}"><span>${esc(b.ti)}</span></div><div><p class="mu">${esc(b.pa)}, ${EX[b.ex].toLowerCase()}</p><h3>${esc(b.ti)}</h3><p class="mu">${esc(b.au)}</p><p style="margin:6px 0 10px">${esc(b.de)}</p>${y?`<button class="ln" data-b="${y.id}">${ST[y.st]}</button>`:`<div class="row"><button class="go" data-gu="${i}">Guardar</button><button class="ln" data-ya="${i}">Ya lo leí</button></div>`}${SUELTAS.has(V.l)?'':`<button class="otro" data-otro="${esc(b.pa)}">Añadir otro libro de este país</button>`}</div></article>`).join('')}</div>`}
 
 // Qué leo hoy
 const IDEAS=['Relee tu capítulo favorito de un libro que ya conoces. Releer también es leer.','Cambia de formato: un cómic, un audiolibro o un cuento de diez páginas.','Abandona sin culpa el libro que se te atraganta. Puedes volver otro día, o no.','Deja el móvil en otra habitación solo durante cinco minutos.','Lee en un sitio distinto: un banco, una cafetería, la bañera.','Lee solo la primera página de tres libros y quédate con el que te pida la segunda.','Prueba un género que nunca eliges. Si no te engancha, no pasa nada.','Lee en voz alta un poema. Uno.','Queda con alguien para leer en silencio y hablar después.','Descansa unos días a propósito. Los libros no se van a mover.'];
-let id0=new Date().getDate()%IDEAS.length, T=load('mi-estanteria-crono',null), tk=0, K={e:'',w:'',r:null,done:null,min:5,bk:''};
+let id0=new Date().getDate()%IDEAS.length, K={e:'',w:'',r:null,done:null,min:0,bk:null};
 const CUR=[['poca','Poca'],['media','Normal'],['mucha','Mucha']], QUE=[['corto','Algo corto'],['Reconfortante','Que me abrace'],['Enganchante','Que me enganche'],['Emotivo','Que me emocione'],['viaje','Un país nuevo'],['otro','Otro género']];
-function calma(){const B=books(),ab=B.filter(b=>b.st==='now'||b.st==='tbr').sort((a,b)=>(b.st==='now')-(a.st==='now')||b.t-a.t),se=items('s'),w=new Date();w.setDate(w.getDate()-6);const mn=se.filter(s=>s.d>=day(w)).reduce((a,s)=>a+s.m,0);
-  if(!K.bk||!get(K.bk))K.bk=ab[0]?.id||'';const r=K.r&&get(K.r.id);
-  M.innerHTML=`<div class="top"><div><h2>Qué leo hoy</h2><p style="margin-top:8px;max-width:62ch">Elige un libro según las ganas que tengas y ponte un rato con él.</p></div>${mn?`<p><b>${mn} min</b> <span class="mu">leídos en los últimos 7 días</span></p>`:''}</div>
-  <div class="two"><section class="card"><h3>Un rato de lectura</h3>${T?`<div class="clock" id="ck" role="timer"></div><p style="text-align:center">${esc(get(T.b)?.ti||'Lectura libre')}</p><div class="row" style="justify-content:center;margin-top:14px"><button class="go" data-a="tEnd">Ya está</button><button class="ln" data-a="tNo">Descartar</button></div>`
-  :K.done?`<div style="padding:22px 0"><h2>${K.done.m} ${K.done.m===1?'minuto':'minutos'} de lectura</h2><p style="margin-top:8px">Ya cuenta en tus últimos 7 días.</p></div>${get(K.done.b)?`<form data-pg="${K.done.b}" class="row"><input id="pgt" type="number" min="0" inputmode="numeric" placeholder="Voy por la página…" aria-label="Página actual" style="width:190px"><button class="ln">Anotar</button></form>`:''}<button class="go" data-a="tNew" style="margin-top:14px">Otro ratito</button>`
-  :`<p class="mu" style="margin:6px 0 14px">Elige un tiempo y para cuando quieras.</p><div class="chips">${[5,10,15,25].map(m=>`<button data-min="${m}" aria-pressed="${K.min===m}">${m} min</button>`).join('')}</div><label style="margin:14px 0">¿Con qué libro?<select id="tb">${ab.map(b=>`<option value="${b.id}" ${b.id===K.bk?'selected':''}>${esc(b.ti)}</option>`).join('')}<option value="" ${K.bk?'':'selected'}>Lectura libre</option></select></label><button class="go" data-a="tGo">Empezar</button>`}</section>
-  <section class="card"><h3>¿Qué leo ahora?</h3>${B.some(b=>b.st==='tbr')?`<p style="margin:10px 0 6px;font-weight:500">¿Cuánta energía tienes?</p><div class="chips">${CUR.map(([k,t])=>`<button data-e="${k}" aria-pressed="${K.e===k}">${t}</button>`).join('')}</div><p style="margin:14px 0 6px;font-weight:500">¿Qué te apetece?</p><div class="chips">${QUE.map(([k,t])=>`<button data-w="${k}" aria-pressed="${K.w===k}">${t}</button>`).join('')}</div>
-  ${r?`<div class="pick">${cover(r)}<div><h3>${esc(r.ti)}</h3><p class="mu">${esc(r.au)}</p>${r.de?`<p style="margin-top:8px">${esc(r.de)}</p>`:""}<p style="margin:8px 0 12px">${esc(K.r.why)}</p><div class="row"><button class="go" data-start="${r.id}">Empezarlo</button><button class="ln" data-a="pick">Otro</button></div></div></div>`:'<button class="go" data-a="pick" style="margin-top:16px">Elige por mí</button>'}`:'<p style="margin-top:10px">Añade algún libro pendiente y te ayudo a elegir según las ganas que tengas.</p>'}</section></div>
-  <section class="card" style="margin-top:20px"><div class="top" style="margin:0"><div><h3>Una idea pequeña</h3><p style="margin-top:8px;font-size:19px;max-width:60ch">${IDEAS[id0]}</p></div><button class="ln" data-a="idea">Otra idea</button></div></section>`;tick()}
+function calma(){const B=books(),r=K.r&&get(K.r.id);
+  M.innerHTML=`<div class="top"><div><h2>¿Qué leo ahora?</h2><p style="margin-top:8px;max-width:62ch">Di cuánta energía tienes y qué te apetece, y la estantería elige entre tus pendientes.</p></div></div>
+  <section class="card">${B.some(b=>b.st==='tbr')?`<p style="margin:10px 0 6px;font-weight:500">¿Cuánta energía tienes?</p><div class="chips">${CUR.map(([k,t])=>`<button data-e="${k}" aria-pressed="${K.e===k}">${t}</button>`).join('')}</div><p style="margin:14px 0 6px;font-weight:500">¿Qué te apetece?</p><div class="chips">${QUE.map(([k,t])=>`<button data-w="${k}" aria-pressed="${K.w===k}">${t}</button>`).join('')}</div>
+  ${r?`<div class="pick">${cover(r)}<div><h3>${esc(r.ti)}</h3><p class="mu">${esc(r.au)}</p>${r.de?`<p style="margin-top:8px">${esc(r.de)}</p>`:""}<p style="margin:8px 0 12px">${esc(K.r.why)}</p><div class="row"><button class="go" data-start="${r.id}">Empezarlo</button><button class="ln" data-a="pick">Otro</button></div></div></div>`:'<button class="go" data-a="pick" style="margin-top:16px">Elige por mí</button>'}`:'<p style="margin-top:10px">Añade algún libro pendiente y te ayudo a elegir según las ganas que tengas.</p><div class="row" style="margin-top:14px"><button class="go" data-a="add">Añadir libro</button><button class="ln" data-a="eng">Ver libros que enganchan</button></div>'}</section>
+  <section class="card" style="margin-top:20px"><div class="top" style="margin:0"><div><h3>Una idea pequeña</h3><p style="margin-top:8px;font-size:19px;max-width:60ch">${IDEAS[id0]}</p></div><button class="ln" data-a="idea">Otra idea</button></div></section>`}
 function pick(){const prev=K.r?.id,fg={};books().filter(b=>b.st==='read').forEach(b=>fg[b.ge]=(fg[b.ge]||0)+1);
   const a=books().filter(b=>b.st==='tbr').map(b=>{let s=Math.random()*2,y=[];const p=pgs(b)||300,mo=b.mo||[];
     if(K.e==='poca'){s+=p<220?3:p>450?-3:0;if(mo.includes('Ligero')){s+=2;y.push('es ligero')}if(mo.includes('Denso'))s-=3}
@@ -113,19 +110,19 @@ function pick(){const prev=K.r?.id,fg={};books().filter(b=>b.st==='read').forEac
     if(b.soon){s+=1.5;y.push('querías leerlo pronto')}
     if(b.id===prev)s-=50;return{id:b.id,s,y}}).sort((x,y)=>y.s-x.s)[0];
   if(a)K.r={id:a.id,why:a.y.length?'Porque '+a.y.slice(0,2).join(' y ')+'.':'Porque a veces lo mejor es dejarse sorprender.'};calma()}
-function tick(){clearTimeout(tk);const c=$('ck');if(!T||!c)return;const l=Math.max(0,T.e-Date.now()),s=Math.ceil(l/1000);c.style.setProperty('--p',(1-l/(T.m*6e4))*100+'%');c.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(!l)return tEnd();tk=setTimeout(tick,500)}
-function tEnd(){const m=Math.max(1,Math.min(T.m,Math.round((Date.now()-T.s)/6e4)));put(uid('s'),{k:'s',b:T.b,m,d:day()});K.done={m,b:T.b};T=null;keep('mi-estanteria-crono',null);calma()}
-
 const cits=b=>String(b.ct||'').split('\n').map(x=>x.trim()).filter(Boolean);
-function notas(){const B=books(),c=B.flatMap(b=>cits(b).map(x=>[x,b])),r=B.filter(b=>b.rv).sort(fin);
-  M.innerHTML=`<div class="two"><section class="card"><h2>Citas</h2>${c.map(([x,b])=>`<div class="q c"><p>«${esc(x.replace(/^[«"“]|[»"”]$/g,''))}»</p><button data-b="${b.id}">${esc(b.ti)}</button></div>`).join('')||'<p style="margin-top:12px">Las frases que guardes en la ficha de cada libro aparecerán aquí.</p>'}</section><section class="card"><h2>Reseñas</h2>${r.map(b=>`<div class="q">${b.ra?stars(b.ra):''}<p>${esc(b.rv)}</p><button data-b="${b.id}">${esc(b.ti)}</button></div>`).join('')||'<p style="margin-top:12px">Cuando escribas qué te pareció un libro, lo leerás aquí.</p>'}</section></div>`}
+let bn='';
+function notas(){
+  M.innerHTML=`<label style="margin-bottom:18px">Buscar en citas y reseñas<input id="qn" type="search" value="${esc(bn)}" placeholder="Texto, libro o autora"></label><div id="ln"></div>`;listaN()}
+function listaN(){const q=plain(bn),va=(t,b)=>!q||plain(t+' '+b.ti+' '+b.au).includes(q),B=books(),c=B.flatMap(b=>cits(b).map(x=>[x,b])).filter(([x,b])=>va(x,b)),r=B.filter(b=>b.rv&&va(b.rv,b)).sort(fin),nada=t=>`<p style="margin-top:12px">${q?'Nada coincide con tu búsqueda.':t}</p>`;
+  $('ln').innerHTML=`<div class="two"><section class="card"><h2>Citas</h2>${c.map(([x,b])=>`<div class="q c"><p>«${esc(x.replace(/^[«"“]|[»"”]$/g,''))}»</p><div class="row"><button data-b="${b.id}">${esc(b.ti)}</button><button data-a="cc" data-txt="${esc(x+'\n— '+b.ti)}">Copiar</button></div></div>`).join('')||nada('Las frases que guardes al terminar un rato o en la ficha de cada libro aparecerán aquí.')}</section><section class="card"><h2>Reseñas</h2>${r.map(b=>`<div class="q">${b.ra?stars(b.ra):''}<p>${esc(b.rv)}</p><button data-b="${b.id}">${esc(b.ti)}</button></div>`).join('')||nada('Cuando escribas qué te pareció un libro, lo leerás aquí.')}</section></div>`}
 
 function ano(){const B=books(),Y=[...new Set([String(new Date().getFullYear()),...B.filter(b=>b.st==='read'&&b.d1).map(b=>b.d1.slice(0,4))])].sort().reverse();if(!Y.includes(V.y))V.y=Y[0];
   const r=B.filter(b=>b.st==='read'&&b.d1?.startsWith(V.y)),ra=r.filter(b=>b.ra),pg=r.reduce((a,b)=>a+(b.pg||0),0),mo=Array(12).fill(0);r.forEach(b=>mo[+b.d1.slice(5,7)-1]++);const mx=Math.max(1,...mo),g={};r.forEach(b=>g[b.ge||'Sin género']=(g[b.ge||'Sin género']||0)+1);const G=Object.entries(g).sort((a,b)=>b[1]-a[1]).slice(0,6),goal=cfg().g,sf=B.filter(b=>b.st==='read'&&!b.d1).length,top=[...ra].sort((a,b)=>b.ra-a.ra||!!b.fav-!!a.fav).slice(0,4);
   M.innerHTML=`<div class="top"><h2>Mi ${V.y} en libros</h2>${Y.length>1?`<div class="chips">${Y.map(y=>`<button data-y="${y}" aria-pressed="${y===V.y}">${y}</button>`).join('')}</div>`:''}</div>
   <div class="big"><div><b>${r.length}</b>${r.length===1?'libro leído':'libros leídos'}</div><div><b>${pg.toLocaleString('es-ES')}</b>páginas</div><div><b>${new Set(r.map(b=>plain(b.pa)).filter(Boolean)).size}</b>países</div><div><b>${ra.length?(ra.reduce((a,b)=>a+b.ra,0)/ra.length).toLocaleString('es-ES',{maximumFractionDigits:1}):'–'}</b>nota media</div>${goal?`<div><b>${r.length}/${goal}</b>de tu meta</div>`:''}</div>
   <div class="two"><section class="card"><h3>Libros por mes</h3><div class="mo" style="margin-top:14px">${mo.map((n,i)=>`<div><i style="--p:${n/mx*82}%"></i><span>${n||'·'}<br>${'EFMAMJJASOND'[i]}</span></div>`).join('')}</div></section><section class="card"><h3>Géneros</h3>${G.map(([k,n])=>`<div class="hb"><span>${esc(k)}</span><div class="bar"><i style="--p:${n/G[0][1]*100}%"></i></div><b>${n}</b></div>`).join('')||'<p style="margin-top:10px">Aparecerán con el primer libro que termines.</p>'}</section></div>
-  ${top.length?`<h2 style="margin:26px 0 14px">Los que más te gustaron</h2><div class="grid">${top.map(b=>`<button class="bk" data-b="${b.id}">${cover(b)}<b>${esc(b.ti)}</b>${stars(b.ra)}</button>`).join('')}</div>`:''}${sf?`<p class="mu" style="margin-top:20px">${sf} ${sf===1?'libro leído no tiene':'libros leídos no tienen'} fecha de fin y no se ${sf===1?'cuenta':'cuentan'} aquí.</p>`:''}`}
+  ${top.length?`<h2 style="margin:26px 0 14px">Los que más te gustaron</h2><div class="grid">${top.map(b=>`<button class="bk" data-b="${b.id}">${cover(b)}<b>${esc(b.ti)}</b>${stars(b.ra)}</button>`).join('')}</div>`:''}${sf?`<p class="mu" style="margin-top:20px">${sf} ${sf===1?'libro leído no tiene':'libros leídos no tienen'} fecha de fin y no se ${sf===1?'cuenta':'cuentan'} aquí.</p>`:''}${estad()}`}
 
 // Ficha de un libro
 let F=null; // {id,x}
@@ -175,23 +172,27 @@ function goodreads(t){const [h,...r]=csv(t),i=k=>h?.indexOf(k);if(i('Title')<0||
 function habito(t){let o;try{o=JSON.parse(t)}catch{}if(o?.app!=='lectura')return'';const L=k=>(Array.isArray(o[k])?o[k]:[]).filter(x=>x&&/^[\w-]{1,70}$/.test(x.id)),m={};let nb=0,nu=0,ns=0,nc=0,sin=0;
   for(const b of L('books')){if(!b.title)continue;const x={ti:String(b.title).slice(0,300),au:String(b.author||'').slice(0,200)},y=books().find(z=>same(z,x));const st={leyendo:'now',terminado:'read',abandonado:'dnf'}[b.status]||'tbr';if(y){m[b.id]=y.id;if(y.st==='tbr'&&st!=='tbr'){put(y.id,{...y,st,pg:y.pg||+b.pages||0,cur:+b.page||0,d1:st==='read'?String(b.done||''):''});nu++}continue}m[b.id]='h'+b.id;
     put('h'+b.id,{k:'b',...x,pg:+b.pages||0,cur:+b.page||0,st,d1:st==='read'?String(b.done||''):'',de:String(b.hook||''),mo:[],ad:/^\d{4}-\d\d-\d\d/.test(b.at)?b.at.slice(0,10):day()});nb++}
-  for(const s of L('sessions'))if(+s.min&&/^\d{4}-\d\d-\d\d$/.test(s.date)&&!DB()['h'+s.id]){put('h'+s.id,{k:'s',b:m[s.book]||'',m:+s.min,d:s.date});ns++}
+  for(const s of L('sessions'))if(+s.min&&/^\d{4}-\d\d-\d\d$/.test(s.date)&&!DB()['h'+s.id]){put('h'+s.id,{k:'s',b:m[s.book]||'',m:+s.min,d:s.date,p0:+s.from||0,p1:+s.to||0});ns++}
   for(const c of L('notes')){const b=get(m[c.book]);if(!c.text)continue;if(!b){sin++;continue}const l=String(c.text).replace(/\s*\n\s*/g,' ').trim();if(cits(b).includes(l))continue;put(b.id,{...b,ct:(b.ct?b.ct+'\n':'')+l});nc++}
+  const o2=o.settings;if(o2&&typeof o2==='object'&&!cfg().md)put('ajustes',{...cfg(),k:'a',md:+o2.goal||PLAN.md,cue:String(o2.cue||'').slice(0,80),lu:String(o2.place||'').slice(0,80),ho:String(o2.time||''),g:+cfg().g||+o2.year||0});
   return`Traído: libros ${nb}, libros puestos al día ${nu}, ratos de lectura ${ns}, citas ${nc}.${sin?` Citas sin libro asignado que no se han traído: ${sin}.`:''}`}
 
 const ej=(ti,au,pg,ge,st,o={})=>({k:'b',ti,au,pg,ge,st,mo:[],ad:day(),...o});
 function demo(){const y=new Date().getFullYear(),d=(m,x)=>`${y}-${String(m).padStart(2,'0')}-${x}`;DEMO={ajustes:{k:'a',t:1}};
   [ej('Rebeca','Daphne du Maurier',416,'Misterio','now',{cur:138,d0:day(),mo:['Enganchante','Oscuro']}),ej('El cuento de la criada','Margaret Atwood',412,'Ciencia ficción','tbr',{mo:['Denso','Oscuro']}),ej('Nada','Carmen Laforet',300,'Clásico','tbr',{soon:true,mo:['Emotivo']}),ej('Persépolis','Marjane Satrapi',352,'Cómic y manga','tbr',{mo:['Emotivo','Enganchante']}),ej('La casa de los espíritus','Isabel Allende',450,'Novela','tbr',{mo:['Emotivo']}),ej('Pedro Páramo','Juan Rulfo',130,'Clásico','tbr',{mo:['Oscuro']}),ej('El castillo ambulante','Diana Wynne Jones',310,'Fantasía','tbr',{mo:['Ligero','Reconfortante']}),ej('Una habitación propia','Virginia Woolf',160,'Ensayo','tbr'),ej('Emma','Jane Austen',540,'Romance','tbr',{mo:['Reconfortante']}),
-   ej('Orgullo y prejuicio','Jane Austen',430,'Romance','read',{ra:5,fav:true,pa:'Reino Unido',d1:d(1,14),rv:'Volvería a leerlo cada invierno.'}),ej('El principito','Antoine de Saint-Exupéry',96,'Clásico','read',{ra:4.5,pa:'Francia',d1:d(1,28),ct:'Lo esencial es invisible a los ojos.'}),ej('Cien años de soledad','Gabriel García Márquez',470,'Novela','read',{ra:4.5,pa:'Colombia',d1:d(3,9)}),ej('Coraline','Neil Gaiman',180,'Fantasía','read',{ra:4,d1:d(4,20)}),ej('Frankenstein','Mary Shelley',280,'Terror','read',{ra:4,d1:d(5,11)}),ej('Matilda','Roald Dahl',240,'Juvenil','read',{ra:5,d1:d(5,30)}),ej('Asesinato en el Orient Express','Agatha Christie',240,'Misterio','read',{ra:3.5,d1:d(6,18)}),ej('Ulises','James Joyce',900,'Clásico','dnf',{cur:60,d1:d(6,30),rv:'No era el momento.'})].forEach((b,i)=>DEMO['e'+i]={...b,t:i+1});go('casa');scrollTo(0,0)}
+   ej('Orgullo y prejuicio','Jane Austen',430,'Romance','read',{ra:5,fav:true,pa:'Reino Unido',d1:d(1,14),rv:'Volvería a leerlo cada invierno.'}),ej('El principito','Antoine de Saint-Exupéry',96,'Clásico','read',{ra:4.5,pa:'Francia',d1:d(1,28),ct:'Lo esencial es invisible a los ojos.'}),ej('Cien años de soledad','Gabriel García Márquez',470,'Novela','read',{ra:4.5,pa:'Colombia',d1:d(3,9)}),ej('Coraline','Neil Gaiman',180,'Fantasía','read',{ra:4,d1:d(4,20)}),ej('Frankenstein','Mary Shelley',280,'Terror','read',{ra:4,d1:d(5,11)}),ej('Matilda','Roald Dahl',240,'Juvenil','read',{ra:5,d1:d(5,30)}),ej('Asesinato en el Orient Express','Agatha Christie',240,'Misterio','read',{ra:3.5,d1:d(6,18)}),ej('Ulises','James Joyce',900,'Clásico','dnf',{cur:60,d1:d(6,30),rv:'No era el momento.'})].forEach((b,i)=>DEMO['e'+i]={...b,t:i+1});[0,1,2,4,5,6,7,9,10,12,13,14].forEach((n,i)=>DEMO['r'+i]={k:'s',b:i<8?'e0':'e9',d:day(mas(new Date(),-n)),m:[18,25,12,30,15,40,20,10,22,35,16,28][i],p0:i<8?138-(i+1)*14:0,p1:i<8?138-i*14:0,t:i+1});go('casa');scrollTo(0,0)}
 
 const A={
   toda(){const l=visto().filter(b=>!books().some(y=>same(b,y)));l.forEach((b,i)=>put(uid('b')+i,{k:'b',...b,st:'tbr',ad:day()}));mundo();say('Lista guardada en Por leer')},
   add(){ficha()}, set(){ajustes()}, imp(){ajustes(true)}, close, find, pick,
-  demoOn:demo, demoOff(){DEMO=null;K.r=null;K.bk='';go('casa')},
+  demoOn:demo, demoOff(){DEMO=null;K.r=null;K.bk=null;K.done=null;go('casa')},
   del(b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='¿Seguro? Pulsa otra vez';return}drop(F.id);close();render();say('Libro eliminado')},
   idea(){id0=(id0+1)%IDEAS.length;calma()},
-  tGo(){K.bk=$('tb').value;T={s:Date.now(),e:Date.now()+K.min*6e4,m:K.min,b:K.bk};keep('mi-estanteria-crono',T);const b=get(K.bk);if(b?.st==='tbr')put(b.id,{...b,st:'now',d0:day()});calma()},
-  tEnd, tNo(){T=null;keep('mi-estanteria-crono',null);calma()}, tNew(){K.done=null;calma()},
+  tGo(){K.bk=$('tb').value;T={on:true,ini:Date.now(),acc:0,d:day(),m:K.min,b:K.bk};guardaT();const b=get(K.bk);if(b?.st==='tbr')put(b.id,{...b,st:'now',d0:day()});hoy()},
+  tPau(){T.acc=pasado();T.on=!T.on;T.ini=Date.now();guardaT();hoy()}, plan:dPlan, man(){dRato()}, masR(){verR+=30;ano()}, eng(){V.l='engancha';go('mundo')},
+  delR(b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='¿Seguro? Pulsa otra vez';return}drop(RA);close();render();say('Rato eliminado')},
+  cc(b){navigator.clipboard.writeText(b.dataset.txt).then(()=>say('Cita copiada'),()=>say('No se pudo copiar'))},
+  tEnd, tNo(b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='¿Seguro? Descartar';return}T=null;guardaT();hoy()}, tNew(){K.done=null;hoy()},
   paste(){const h=habito($('i-t').value);if(h){$('i-t').value='';render();return info(h)}if($('i-t').value.trim()[0]==='{')return A.res();const a=lineas($('i-t').value);if(!a.length)return info('Pega primero tu lista.');meter(a);$('i-t').value=''},
   async bkp(){const t=JSON.stringify(DB());try{await navigator.clipboard.writeText(t);info('Copiado. Pégalo en una nota para guardarlo.')}catch{$('i-t').value=t;$('i-t').select();info('No se pudo copiar solo: cópialo del recuadro de arriba.')}},
   res(){let o;try{o=JSON.parse($('i-t').value)}catch{}if(!o||typeof o!=='object'||Array.isArray(o))return info('Pega en el recuadro de arriba el texto de tu copia.');let n=0;for(const [id,x] of Object.entries(o)){if(!x||!['b','s','a'].includes(x.k)||x.del||(x.k==='b'&&typeof x.ti!=='string')||!/^[\w-]{1,80}$/.test(id))continue;const c=DB()[id];if(c&&!c.del&&c.t>=x.t)continue;put(id,x);n++}render();info(n?'Copia restaurada.':'No había nada nuevo en esa copia.')}
@@ -200,20 +201,17 @@ const BY={v(d){go(d);scrollTo(0,0)}, cn(d){V.c=d;keep('mi-estanteria-vista',{...
   end(d){ficha(d,{st:'read',d1:day()})}, st:setSt, mo(d){readF();const m=F.x.mo||[];F.x.mo=m.includes(d)?m.filter(x=>x!==d):[...m,d];const b=dlg.querySelector(`[data-mo="${d}"]`);b.setAttribute('aria-pressed',F.x.mo.includes(d))}, co(d){readF();F.x.co=+d;const y=dlg.scrollTop;drawF();dlg.scrollTop=y},
   rs(d){readF();Object.assign(F.x,RS[d]);drawF();$('f-ti').scrollIntoView({block:'center'})},
   pal(d){put('ajustes',{...cfg(),k:'a',p:d});render();dlg.querySelectorAll('[data-pal]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pal===d))},
-  min(d){K.min=+d;K.bk=$('tb').value;calma()}, e(d){K.e=K.e===d?'':d;K.r=null;calma()}, w(d){K.w=K.w===d?'':d;K.r=null;calma()},
+  min(d){K.min=+d;K.bk=$('tb').value;hoy()}, ra(d){dRato(d)}, dia(d){sel=sel===d?'':d;hoy();M.querySelector(`[data-dia="${d}"]`)?.focus({preventScroll:true})}, mv(d){mesV=Math.min(0,mesV+ +d);sel='';hoy()}, e(d){K.e=K.e===d?'':d;K.r=null;calma()}, w(d){K.w=K.w===d?'':d;K.r=null;calma()},
   start(d){const b=get(d);put(d,{...b,st:'now',d0:b.d0||day()});K.r=null;K.bk=d;go('casa');scrollTo(0,0);say('A leer')}};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a)return A[b.dataset.a]?.(b);for(const k in BY)if(k in b.dataset)return BY[k](b.dataset[k],b)});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=f.dataset.pg;
+  if(ENVIO[f.id])return ENVIO[f.id]();
   if(f.id==='ff')return saveF();
   if(f.id==='fs'){put('ajustes',{...cfg(),k:'a',n:$('s-n').value.trim(),g:Math.max(0,+$('s-g').value||0)});close();render();return say('Ajustes guardados')}
-  if(d){const i=f.querySelector('input'),b=get(d);if(!b||i.value==='')return;const c=Math.max(0,Math.min(+i.value,b.pg||1e5));if(b.pg&&c>=b.pg)return ficha(d,{st:'read',d1:day()});put(d,{...b,cur:c});i.blur();K.done=null;render();say('Página anotada')}});
-document.addEventListener('input',e=>{const i=e.target.id;if(i==='q'){V.q=e.target.value;$('ls').innerHTML=lista()}if(i==='f-ra'){const v=+e.target.value;$('ri').style.setProperty('--p',v*20+'%');$('rl').textContent=v?String(v).replace('.',',')+' de 5':'Sin puntuar'}});
+  if(d){const i=f.querySelector('input'),b=get(d);if(!b||i.value==='')return;const c=Math.max(0,Math.min(+i.value,b.pg||1e5));if(b.pg&&c>=b.pg)return ficha(d,{st:'read',d1:day()});put(d,{...b,cur:c});i.blur();render();say('Página anotada')}});
+document.addEventListener('input',e=>{const i=e.target.id;if(i==='qn'){bn=e.target.value;listaN()}if(i==='q'){V.q=e.target.value;$('ls').innerHTML=lista()}if(i==='f-ra'){const v=+e.target.value;$('ri').style.setProperty('--p',v*20+'%');$('rl').textContent=v?String(v).replace('.',',')+' de 5':'Sin puntuar'}});
 document.addEventListener('change',async e=>{const i=e.target.id,v=e.target.value;if(i==='g'||i==='o'){V[i]=v;keep('mi-estanteria-vista',{...V,q:''});$('ls').innerHTML=lista()}if(i==='tb')K.bk=v;if(i==='i-f'&&e.target.files[0]){const a=goodreads(await e.target.files[0].text());a?meter(a):info('Ese archivo no parece la exportación de Goodreads.');e.target.value=''}});
 dlg.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='bq'){e.preventDefault();find()}});
 dlg.addEventListener('cancel',()=>{F=null});
 document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remove()},true);
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TAB[h])go(h)});
-const hot=window.claude?.hot;
-hot?.snapshot(()=>{if(F)readF();return{V,K,F,demo:!!DEMO}});
-const boot=d=>{if(d?.V)Object.assign(V,d.V);if(d?.K)K=d.K;if(d?.demo){const v=V.v;demo();V.v=v}render();if(d?.F){F=d.F;drawF();dlg.showModal()}};
-hot?.ready?hot.ready(boot):boot(hot?.data);

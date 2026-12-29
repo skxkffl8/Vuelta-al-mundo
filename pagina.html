@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mi estantería</title>
-<meta name="claude:search" content="Diario de lectura personal en español. Guarda libros pendientes, en curso, leídos y abandonados, con puntuación, reseña, citas y páginas. Dibuja los libros como lomos en una estantería con un pasaporte con todos los países del mundo, una propuesta de lectura para cada país y un selector de próxima lectura. Parecido a un Goodreads privado, en lila y naranja.">
+<meta name="claude:search" content="Diario de lectura personal en español. Guarda libros pendientes, en curso, leídos y abandonados, con puntuación, reseña, citas y páginas. Dibuja los libros como lomos en una estantería con un pasaporte con todos los países del mundo, una propuesta de lectura para cada país y un selector de próxima lectura. Incluye cronómetro, meta diaria, racha y estadísticas de lectura. Parecido a un Goodreads privado, en lila y naranja.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;500;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#eee4ff,#170d2b);--top:light-dark(#c4a5f7,#432a80);--tt:light-dark(#26104a,#f3ebff);--ink:light-dark(#26104a,#f3ebff);--mute:light-dark(#5f4a85,#bfa9e6);--sheet:light-dark(#fff,#291a4a);--line:light-dark(#dccdf5,#4b3780);--wood:#f58a2c;--wood2:light-dark(#3a1f6e,#0d0619);--act:#ff9437;--at:#26104a;--ha:#ff9437;--ht:#26104a;--fill:#f5811f;--red:light-dark(#6a35b8,#ffb070);--bad:light-dark(#b3241a,#ff9a8a);--star:light-dark(#d9660a,#ff9f45)}
@@ -46,6 +46,9 @@ dialog{border:0;border-radius:14px;background:var(--sheet);color:var(--ink);widt
 .demo{background:var(--ink);color:var(--bg);padding:8px 0}.demo .in{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:space-between}
 .pas{display:flex;flex-wrap:wrap;gap:10px}.pas button{border:1.5px dashed var(--mute);color:var(--mute);border-radius:6px;padding:6px 12px;font-size:15px}.pas button:hover{color:var(--ink);border-color:var(--ink)}.pas .ok{border:3px double var(--red);color:var(--red);font:400 19px/1.3 Gloock,serif;transform:rotate(var(--g))}
 .li{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}.li article{display:grid;grid-template-columns:84px minmax(0,1fr);gap:16px;align-items:start}.li .otro{color:var(--red);padding:8px 0;text-align:left;text-decoration:underline;text-underline-offset:3px;font-size:15px}.li .cov{font-size:13px;hyphens:auto}.li .cov span{overflow-wrap:break-word}
+.bt{min-height:44px;border-radius:22px;padding:8px 18px;text-decoration:none;color:inherit;display:inline-flex;align-items:center}.hoy .card{height:100%}.plan{font:400 clamp(23px,3.2vw,32px)/1.35 Gloock,serif;margin:12px 0 18px;max-width:26em}.plan u{text-decoration-color:var(--fill);text-decoration-thickness:2px;text-underline-offset:6px}
+.mes{display:flex;gap:2px;height:230px}.mes button{flex:1;padding:0;border-radius:3px;display:flex;flex-direction:column;justify-content:flex-end;min-height:0;opacity:1}.mes i{display:block;width:100%;height:5px;background:var(--line);border-bottom:0}.mes .si i{height:var(--h);border-radius:3px 3px 0 0;background:linear-gradient(90deg,#fff5,#fff0 40%,#0002),var(--c)}.mes .ya i{height:42%;background:none;border:2px dashed var(--fill)}.mes span{height:26px;border-top:8px solid var(--wood);font-size:13px;line-height:20px;white-space:nowrap;display:flex;justify-content:center;flex:none}.mes [aria-pressed=true]{outline:2px solid var(--ink)}
+.mo.se{grid-template-columns:repeat(8,minmax(0,1fr))}.hb.di{grid-template-columns:92px minmax(0,1fr) 40px}.rt{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1.5px solid var(--line);padding:12px 0;margin-top:10px}.big p{font-size:15px}
 header .go{background:var(--ha);color:var(--ht)}
 footer{padding-block:0 34px;color:var(--mute);display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;align-items:center}
 @media(max-width:720px){.two,.push{grid-template-columns:minmax(0,1fr)}}@media(max-width:480px){.f{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pick{grid-template-columns:96px minmax(0,1fr)}.mo{font-size:13px;gap:3px}dialog{padding:16px}}
@@ -60,5 +63,7 @@ footer{padding-block:0 34px;color:var(--mute);display:flex;flex-wrap:wrap;gap:6p
 {
 /*LISTAS*/
 /*APP*/
+/*HABITO*/
+/*ARRANQUE*/
 }
 </script></body></html>

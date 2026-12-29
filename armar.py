@@ -1,7 +1,7 @@
 # index.html es la versión de Claude; docs/ es la versión web.
 import re,os,shutil
 r=lambda f:open(f,encoding='utf-8').read()
-pag=r('pagina.html').replace('/*LISTAS*/',r('listas.js')).replace('/*APP*/',r('app.js'))
+pag=r('pagina.html').replace('/*LISTAS*/',r('listas.js')).replace('/*APP*/',r('app.js')).replace('/*HABITO*/',r('habito.js')).replace('/*ARRANQUE*/',r('arranque.js'))
 open('index.html','w',encoding='utf-8').write(pag.replace('<!--CUENTA-->',''))
 w=re.sub(r'<meta name="claude:search".*?>','<meta name="description" content="Un diario de lectura personal: pendientes, leídos, notas y citas.">',pag)
 w=w.replace('<!--CUENTA-->','<button class="ln" id="cuenta" disabled>Entrar con Google</button>').replace('<script>\n{','<script>\nself.LECTURA_WEB=true;\n{').replace('</body>','<script type="module" src="firebase.js"></script></body>')
