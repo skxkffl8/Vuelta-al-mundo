@@ -1,15 +1,15 @@
-// Inicio de sesión con Google y progreso en Firestore: un documento por libro, lecturas/{uid}/libros/{id}
+// Inicio de sesión con Google y progreso en Firestore: un documento por libro o rato, users/{uid}/estanteria/{id}
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import {getFirestore,collection,doc,setDoc,onSnapshot} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 // Estos datos son públicos por diseño: lo que protege el progreso son las reglas de firestore.rules
 const app=initializeApp({
-  apiKey:'AIzaSyC3BYWFhEjgvTRWVp2k4cTOVhQ1HNzBTWU',
-  authDomain:'vuelta-al-mundo-4736c.firebaseapp.com',
-  projectId:'vuelta-al-mundo-4736c',
-  storageBucket:'vuelta-al-mundo-4736c.firebasestorage.app',
-  messagingSenderId:'110941035065',
-  appId:'1:110941035065:web:166c43f587ebdf73348be8'
+  apiKey:'AIzaSyADP-yJh_5_neFWsuk6T-MTDAgVE8GqwtY',
+  authDomain:'habito-de-lectura-213.firebaseapp.com',
+  projectId:'habito-de-lectura-213',
+  storageBucket:'habito-de-lectura-213.firebasestorage.app',
+  messagingSenderId:'77773906583',
+  appId:'1:77773906583:web:14ae1cf681746a9efdffd2'
 });
 const auth=getAuth(app),db=getFirestore(app),b=document.getElementById('cuenta'),sync=document.getElementById('sync');
 auth.languageCode='es';
@@ -18,7 +18,7 @@ onAuthStateChanged(auth,u=>{
   cortar?.();cortar=null;b.disabled=false;
   if(!u){b.textContent='Entrar con Google';sync.textContent='Guardado solo en este navegador';return}
   b.textContent='Salir';b.title=u.email||'';sync.textContent='Conectando…';
-  const c=collection(db,'lecturas',u.uid,'libros');
+  const c=collection(db,'users',u.uid,'estanteria');
   cortar=self.lectura.entrar(u.uid,{put:(id,x)=>setDoc(doc(c,id),x),
     watch:(ok,mal)=>onSnapshot(c,{includeMetadataChanges:true},s=>{if(!s.metadata.hasPendingWrites)ok(s.docs.map(d=>[d.id,d.data()]),s.metadata.fromCache)},mal)});
 });
