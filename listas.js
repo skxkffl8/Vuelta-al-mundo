@@ -240,6 +240,33 @@ Samoa|Where We Once Belonged|Sia Figiel|m|en*|Una adolescente crece en una aldea
 Tonga|Tales of the Tikongs|Epeli Hauʻofa|c|en|Relatos cómicos sobre una isla que se resiste al desarrollo.
 Tuvalu|Tuvalu: A History|Simati Faaniu y otros|c|en|La historia del país contada por su gente. No es novela.
 Vanuatu|Black Stone|Grace Mera Molisa|c|en*|Poemas sobre la independencia y las mujeres.`;
+// Libros con episodio confirmado en el podcast The Book Club (Goalhanger): título|autor|país|extensión|páginas aproximadas|de qué va
+const PODCAST=`Cumbres borrascosas|Emily Brontë|Reino Unido|l|400|Un amor obsesivo y destructivo en los páramos de Yorkshire.
+Nunca me abandones|Kazuo Ishiguro|Reino Unido|m|350|Tres amigos crecen en un internado que les oculta para qué existen.
+El gran Gatsby|F. Scott Fitzgerald|Estados Unidos|c|200|Un millonario misterioso da fiestas para recuperar a la mujer que perdió.
+Frankenstein|Mary Shelley|Reino Unido|m|280|Un científico crea vida y abandona a su criatura.
+Gente normal|Sally Rooney|Irlanda|m|256|Dos jóvenes que se quieren y no saben decírselo.
+Al este del Edén|John Steinbeck|Estados Unidos|l|700|Dos familias de California repiten la historia de Caín y Abel.
+La señora Dalloway|Virginia Woolf|Reino Unido|m|250|Un solo día en Londres, dentro de la cabeza de una mujer que prepara una fiesta.
+Los juegos del hambre|Suzanne Collins|Estados Unidos|m|400|Veinticuatro adolescentes luchan a muerte en directo por televisión.
+El retrato de Dorian Gray|Oscar Wilde|Irlanda|m|270|Un joven no envejece: lo hace su retrato, junto con sus pecados.
+Mujercitas|Louisa May Alcott|Estados Unidos|l|550|Cuatro hermanas crecen durante la guerra de Secesión.
+El gatopardo|Giuseppe Tomasi di Lampedusa|Italia|m|320|Un príncipe siciliano ve desaparecer su mundo.
+Circe|Madeline Miller|Estados Unidos|l|440|La hechicera de la «Odisea» cuenta su propia vida.
+Los treinta y nueve escalones|John Buchan|Reino Unido|c|160|Un hombre inocente huye por Escocia de la policía y de unos espías.
+La amiga estupenda|Elena Ferrante|Italia|m|390|Una amistad intensa en un barrio pobre de Nápoles.
+Rebeca|Daphne du Maurier|Reino Unido|l|416|Una recién casada vive a la sombra de la primera mujer de su marido.
+Lolita|Vladimir Nabokov|Estados Unidos|l|390|Un narrador seductor intenta justificar lo injustificable. Trata el abuso infantil.
+El señor de las moscas|William Golding|Reino Unido|m|270|Unos niños solos en una isla se vuelven salvajes.
+Beloved|Toni Morrison|Estados Unidos|m|360|A una mujer que escapó de la esclavitud la persigue su hija muerta. Duro.
+La dama de blanco|Wilkie Collins|Reino Unido|l|750|Una mujer huida, una herencia y uno de los primeros misterios de la novela inglesa.
+Goldfinger|Ian Fleming|Reino Unido|m|300|James Bond contra un hombre obsesionado con el oro.
+Jane Eyre|Charlotte Brontë|Reino Unido|l|620|Una institutriz se enamora del dueño de una casa con un secreto.
+Dune|Frank Herbert|Estados Unidos|l|700|Dos familias se disputan un planeta desértico y la especia que solo hay allí.
+El topo|John le Carré|Reino Unido|l|420|Un espía jubilado busca al traidor dentro del servicio secreto.
+Capitán de mar y guerra|Patrick O’Brian|Reino Unido|l|480|Un capitán y su médico se hacen amigos en las guerras napoleónicas.
+Tess la de los d’Urberville|Thomas Hardy|Reino Unido|l|500|Una joven pobre paga por lo que otros le hicieron. Trata la violencia sexual.
+Harry Potter y la piedra filosofal|J. K. Rowling|Reino Unido|m|260|Un huérfano descubre que es mago y entra en Hogwarts.`;
 for(const k in LISTAS)LISTAS[k][2]=LISTAS[k][2].map(([ti,au,pa,ex,de])=>({ti,au,pa,ex,de,mo:k==='ligera'?['Ligero']:[]}));
 {const IDI={en:'inglés',fr:'francés',pt:'portugués'},R=RESTO.split('\n').map(l=>{const [pa,ti,au,ex,i,de]=l.split('|'),id=IDI[i.replace('*','')];return{ti,au,pa,ex,de:de+(id?` En ${id}.`:''),mo:[],ella:i.includes('*')}}),P=LISTAS.paises[2],A=LISTAS.autoras[2];
 R.forEach(({ella,...b})=>{P.push(b);if(ella&&!A.some(x=>x.pa===b.pa))A.push(b)});for(const l of [P,A])l.sort((a,b)=>a.pa.localeCompare(b.pa,'es'))}
@@ -251,3 +278,5 @@ const MAPA={
 'Europa':'Albania, Alemania, Andorra, Austria, Bélgica, Bielorrusia, Bosnia y Herzegovina, Bulgaria, Chequia, Chipre, Ciudad del Vaticano, Croacia, Dinamarca, Eslovaquia, Eslovenia, España, Estonia, Finlandia, Francia, Grecia, Hungría, Irlanda, Islandia, Italia, Kosovo, Letonia, Liechtenstein, Lituania, Luxemburgo, Macedonia del Norte, Malta, Moldavia, Mónaco, Montenegro, Noruega, Países Bajos, Polonia, Portugal, Reino Unido, Rumanía, Rusia, San Marino, Serbia, Suecia, Suiza, Ucrania',
 'Oceanía':'Australia, Fiyi, Islas Marshall, Islas Salomón, Kiribati, Micronesia, Nauru, Nueva Zelanda, Palaos, Papúa Nueva Guinea, Samoa, Tonga, Tuvalu, Vanuatu'};
 for(const k in MAPA)MAPA[k]=MAPA[k].split(', ');
+
+LISTAS.podcast=['The Book Club','Libros que ya tienen episodio en el podcast. Las páginas son aproximadas: pon las de tu edición.',PODCAST.split('\n').map(l=>{const [ti,au,pa,ex,pg,de]=l.split('|');return{ti,au,pa,ex,pg:+pg,de,mo:[],pod:true}})];
