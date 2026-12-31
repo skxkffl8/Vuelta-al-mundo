@@ -240,8 +240,14 @@ Samoa|Where We Once Belonged|Sia Figiel|m|en*|Una adolescente crece en una aldea
 Tonga|Tales of the Tikongs|Epeli Hauʻofa|c|en|Relatos cómicos sobre una isla que se resiste al desarrollo.
 Tuvalu|Tuvalu: A History|Simati Faaniu y otros|c|en|La historia del país contada por su gente. No es novela.
 Vanuatu|Black Stone|Grace Mera Molisa|c|en*|Poemas sobre la independencia y las mujeres.`;
-// Libros con episodio confirmado en el podcast The Book Club (Goalhanger): título|autor|país|extensión|páginas aproximadas|de qué va
-const PODCAST=`Cumbres borrascosas|Emily Brontë|Reino Unido|l|400|Un amor obsesivo y destructivo en los páramos de Yorkshire.
+// Podcast The Book Club (Goalhanger): título|autor|país|extensión|páginas aproximadas|de qué va|día del episodio, si está anunciado
+const PODCAST=`La naranja mecánica|Anthony Burgess|Reino Unido|c|200|Un adolescente violento se somete a una cura que le quita la libertad de elegir. Muy duro.|2027-01-05
+El conde de Montecristo|Alexandre Dumas|Francia|l|1200|Un hombre encarcelado injustamente escapa, se hace rico y prepara su venganza. Tiene dos episodios: 12 y 19 de enero.|2027-01-19
+Desayuno en Tiffany’s|Truman Capote|Estados Unidos|c|120|Un escritor recuerda a Holly Golightly, su vecina encantadora e imposible de atrapar.|2027-01-26
+Muerte en el Nilo|Agatha Christie|Reino Unido|m|330|Poirot investiga un asesinato en un crucero por Egipto.|2027-02-09
+El padrino|Mario Puzo|Estados Unidos|l|550|El hijo que no quería saber nada de los negocios de su familia mafiosa acaba al frente. Violento.|2027-02-16
+Dinero|Martin Amis|Reino Unido|l|450|Un director de anuncios se hunde entre excesos en el Londres y el Nueva York de los ochenta.
+Cumbres borrascosas|Emily Brontë|Reino Unido|l|400|Un amor obsesivo y destructivo en los páramos de Yorkshire.
 Nunca me abandones|Kazuo Ishiguro|Reino Unido|m|350|Tres amigos crecen en un internado que les oculta para qué existen.
 El gran Gatsby|F. Scott Fitzgerald|Estados Unidos|c|200|Un millonario misterioso da fiestas para recuperar a la mujer que perdió.
 Frankenstein|Mary Shelley|Reino Unido|m|280|Un científico crea vida y abandona a su criatura.
@@ -279,4 +285,4 @@ const MAPA={
 'Oceanía':'Australia, Fiyi, Islas Marshall, Islas Salomón, Kiribati, Micronesia, Nauru, Nueva Zelanda, Palaos, Papúa Nueva Guinea, Samoa, Tonga, Tuvalu, Vanuatu'};
 for(const k in MAPA)MAPA[k]=MAPA[k].split(', ');
 
-LISTAS.podcast=['The Book Club','Libros que ya tienen episodio en el podcast. Las páginas son aproximadas: pon las de tu edición.',PODCAST.split('\n').map(l=>{const [ti,au,pa,ex,pg,de]=l.split('|');return{ti,au,pa,ex,pg:+pg,de,mo:[],pod:true}})];
+LISTAS.podcast=['The Book Club','Primero los próximos episodios, luego los que ya salieron. Las páginas son aproximadas: pon las de tu edición.',PODCAST.split('\n').map(l=>{const [ti,au,pa,ex,pg,de,fl]=l.split('|');return{ti,au,pa,ex,pg:+pg,de,mo:[],pod:true,...(fl>=new Date().toLocaleDateString('sv')?{fl}:{})}})];
